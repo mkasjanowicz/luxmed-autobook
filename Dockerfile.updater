@@ -1,0 +1,9 @@
+FROM docker:27-cli
+
+RUN apk add --no-cache git docker-cli-compose \
+    && docker compose version >/dev/null
+
+COPY scripts/self_update.sh /usr/local/bin/self-update
+RUN chmod 0755 /usr/local/bin/self-update
+
+ENTRYPOINT ["/usr/local/bin/self-update"]

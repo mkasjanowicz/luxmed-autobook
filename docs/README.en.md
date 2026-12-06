@@ -6,7 +6,7 @@
 
 A self-hosted panel that watches LUX MED appointments and can book one visit matching your dates, weekdays, time windows, facilities and doctors. Services come from the account's own catalog: in person, by phone, or by video when the portal labels the service that way.
 
-**0.1.0 · Python 3.12+ · FastAPI · SQLite · Docker Compose · MIT**
+**0.2.0 · Python 3.12+ · FastAPI · SQLite · Docker Compose · MIT**
 
 [Polski](../README.md) · [Deployment guide (PL)](DEPLOYMENT.md) · [Architecture](ARCHITECTURE.md) · [Provider implementation](LUXMED_API.md) · [Security](../SECURITY.md)
 
@@ -88,6 +88,8 @@ The principal settings are:
 These intervals are application defaults, not an official provider allowance. More rules may take longer to cycle. A single scan can involve several HTTP calls. Do not increase request volume to bypass rate limits.
 
 Run one Uvicorn process and one application replica. Data persists in a named volume. The supplied `scripts/backup.py` uses SQLite's online backup API; preserve both the database backup and a protected copy of the encryption key. Restore only with the application stopped, and inspect current portal appointments before resuming searches from an older backup.
+
+Settings → About reports a newer public GitHub release. The container rebuilds itself only with the optional `auto-update` Compose profile and the in-app switch, and never while a booking is still pending or uncertain. Without that profile the panel only shows the manual command.
 
 ## Development and verification
 

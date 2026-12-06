@@ -18,6 +18,7 @@ export const state = {
   slots: {},
   calendarSettings: null,
   authSettings: null,
+  updateInfo: null,
   filters: { searches: "running", bookings: "all", activity: "all", query: "" },
 };
 
@@ -36,7 +37,7 @@ export function update(patch) {
 export function resetSession() {
   Object.assign(state, {
     user: null, loaded: false, dashboard: null, connection: { status: "disconnected" }, watches: [], bookings: [], events: [],
-    slots: {}, calendarSettings: null, authSettings: null, stale: false,
+    slots: {}, calendarSettings: null, authSettings: null, updateInfo: null, stale: false,
   });
 }
 

@@ -138,3 +138,7 @@ class AuthSettingsInput(StrictModel):
 
 class OidcTestInput(StrictModel):
     issuer: str = Field(default="", max_length=300)
+
+
+class UpdatePreference(StrictModel):
+    auto: bool

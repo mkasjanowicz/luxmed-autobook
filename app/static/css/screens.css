@@ -1800,6 +1800,12 @@ dialog.picker-sheet::backdrop {
   gap: var(--s-6);
 }
 
+.update-offer {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-5);
+}
+
 .settings-nav .list {
   list-style: none;
 }

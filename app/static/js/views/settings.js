@@ -29,7 +29,9 @@ function summaryFor(id) {
     case "calendar": return state.calendarSettings ? (state.calendarSettings.enabled ? t("settings.calendar.on") : t("settings.calendar.off")) : "";
     case "login": return auth ? [auth.password_login !== false && t("settings.login.password"), auth.header_auth?.enabled && t("settings.login.proxy"), auth.oidc?.enabled && "OIDC"].filter(Boolean).join(" · ") : authMethodLabel(state.authMethod);
     case "security": return t("settings.security.summary");
-    default: return state.status.version ? t("settings.about.version", { version: state.status.version }) : "";
+    default: return state.updateInfo?.available
+      ? t("settings.about.updateSummary", { version: state.updateInfo.latest })
+      : (state.status.version ? t("settings.about.version", { version: state.status.version }) : "");
   }
 }
 
@@ -239,6 +241,28 @@ function securitySection() {
     </form>`;
 }
 
+function updateBlock() {
+  const info = state.updateInfo;
+  if (!info) return "";
+  const notes = [];
+  if (info.available) {
+    const text = info.pending_booking ? t("settings.about.updateWaiting") : (info.can_apply ? t("settings.about.updateAuto") : t("settings.about.updateManual"));
+    const release = info.url ? button(t("settings.about.release"), { href: info.url, iconName: "external", size: "sm", attrs: html`target="_blank" rel="noopener noreferrer"` }) : null;
+    notes.push(notice({ tone: "info", title: t("settings.about.updateTitle", { version: info.latest }), text, actions: release }));
+  } else if (info.error) {
+    notes.push(notice({ tone: "warning", text: t("settings.about.updateError") }));
+  } else if (info.checked_at) {
+    notes.push(html`<p class="hint">${t("settings.about.upToDate")}</p>`);
+  }
+  const command = info.available && !info.can_apply && info.command ? html`<div class="field"><label class="label" for="update-command">${t("settings.about.command")}</label><div class="copy-row"><input class="input" id="update-command" readonly value="${info.command}"><button type="button" class="btn" data-action="copy-field" data-target="update-command">${icon("copy")}<span>${t("common.copy")}</span></button></div></div>` : "";
+  return html`<div class="update-offer">${notes}<div class="list">${setting({
+    id: "auto-update",
+    title: t("settings.about.auto"),
+    text: info.can_apply ? t("settings.about.autoOn") : t("settings.about.autoOff"),
+    control: toggleSwitch("auto-update", "auto_update", info.auto, { describedBy: "auto-update-hint" }),
+  })}</div>${command}<div class="button-row">${button(t("settings.about.check"), { action: "check-update", size: "sm", iconName: "refresh" })}</div></div>`;
+}
+
 function aboutSection() {
   const connection = state.connection;
   const worker = state.dashboard?.worker;
@@ -251,6 +275,7 @@ function aboutSection() {
       [t("settings.about.method"), authMethodLabel(state.authMethod)],
       [t("settings.about.timezone"), "Europe/Warsaw"],
     ])}</div>
+    ${updateBlock()}
     <h3 class="subhead">${t("settings.about.good")}</h3>
     <ul class="list list-pad facts">
       <li>${t("settings.about.fact1")}</li>
@@ -268,6 +293,7 @@ async function ensureData() {
   const tasks = [];
   if (!state.calendarSettings) tasks.push(api("/settings/calendar").then((value) => { state.calendarSettings = value; }));
   if (!state.authSettings) tasks.push(api("/settings/auth").then((value) => { state.authSettings = value; state.authMethod = value.auth_method || state.authMethod; }));
+  if (!state.updateInfo) tasks.push(api("/update").then((value) => { state.updateInfo = value; }));
   if (!tasks.length) return;
   try {
     await Promise.all(tasks);
@@ -310,6 +336,12 @@ export const settingsView = {
         renderChrome();
         const link = root.querySelector('a[href="#settings/appearance"] .row-meta');
         if (link) link.textContent = summaryFor("appearance");
+      }
+      if (event.target.id === "auto-update") {
+        api("/update", { method: "PUT", body: { auto: event.target.checked } }).then((value) => {
+          state.updateInfo = value;
+          rerender({ soft: true });
+        }).catch((error) => toast(error.message, { type: "error" }));
       }
       if (event.target.id === "badge-toggle") {
         try { localStorage.setItem(BADGE_PREF, event.target.checked ? "on" : "off"); } catch { /* preference only */ }
@@ -454,6 +486,16 @@ on({
     try {
       const result = await api("/settings/auth/oidc/test", { method: "POST", body: { issuer: document.getElementById("oidc-issuer")?.value.trim() || "" } });
       toast(t("toast.oidcOk", { issuer: result.issuer }));
+    } catch (error) {
+      toast(error.message, { type: "error" });
+    }
+  }),
+  "check-update": (target) => busy(target, async () => {
+    try {
+      state.updateInfo = await api("/update/check", { method: "POST", body: {} });
+      rerender({ soft: true });
+      const info = state.updateInfo;
+      toast(info.available ? t("settings.about.updateTitle", { version: info.latest }) : (info.error ? t("settings.about.updateError") : t("settings.about.upToDate")));
     } catch (error) {
       toast(error.message, { type: "error" });
     }

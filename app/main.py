@@ -28,7 +28,8 @@ from app.config import Settings
 from app.db import Database, iso, json_dump, utcnow
 from app.engine import Engine, StateConflict
 from app.models import (AuthSettingsInput, CalendarSettingsInput, ConnectionInput, LoginInput, OidcTestInput,
-                        PasswordInput, ResolveInput, SetupInput, TokenInput, WatchInput)
+                        PasswordInput, ResolveInput, SetupInput, TokenInput, UpdatePreference, WatchInput)
+from app.updates import set_auto, sync as sync_update, watch as watch_updates
 from app.providers.base import (AuthenticationRequired, BookingPolicyRejected, BookingUncertain, Provider,
                                 ProviderError, RateLimited, SlotUnavailable)
 from app.scheduling import WARSAW, parse_instant
@@ -144,6 +145,7 @@ def create_app(settings: Settings | None = None, provider: Provider | None = Non
             lock_file.close()
             raise RuntimeError("Another AutoBook process uses this data directory. Run exactly one uvicorn worker.")
         worker_task = None
+        update_task = None
         actual_provider = provider
         try:
             db = Database(settings.data_dir / "app.db")
@@ -166,8 +168,13 @@ def create_app(settings: Settings | None = None, provider: Provider | None = Non
                 await engine.connect("demo", "demo")
             if settings.worker_enabled:
                 worker_task = asyncio.create_task(engine.run(), name="autobook-worker")
+            update_task = asyncio.create_task(watch_updates(app), name="autobook-update")
             yield
         finally:
+            if update_task:
+                update_task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await update_task
             if worker_task:
                 app.state.engine.stopping.set()
                 try:
@@ -613,6 +620,19 @@ def create_app(settings: Settings | None = None, provider: Provider | None = Non
         body = render_calendar(events)
         return Response(body, media_type="text/calendar; charset=utf-8",
                         headers={"Content-Disposition": 'inline; filename="wizyty.ics"', "Cache-Control": "private, max-age=300"})
+
+    @app.get("/api/update", dependencies=[Depends(authenticated)])
+    async def get_update(request: Request):
+        return await sync_update(request.app, max_age=timedelta(hours=1))
+
+    @app.post("/api/update/check", dependencies=[Depends(authenticated)])
+    async def check_update(request: Request):
+        return await sync_update(request.app, force=True)
+
+    @app.put("/api/update", dependencies=[Depends(authenticated)])
+    async def put_update(data: UpdatePreference, request: Request):
+        set_auto(state(request).db, data.auto)
+        return await sync_update(request.app, max_age=timedelta(hours=1))
 
     @app.get("/api/settings/calendar", dependencies=[Depends(authenticated)])
     async def get_calendar_settings(request: Request):

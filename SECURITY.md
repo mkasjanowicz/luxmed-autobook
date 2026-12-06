@@ -14,6 +14,7 @@ Application controls include local password hashing, server-side sessions, CSRF 
 - The application key belongs outside backups that may be shared. Retain a protected copy for recovery.
 - Use separate data directories for demo, tests and live operation. Do not paste real LUX MED credentials into demo.
 - Update the host, container base and dependencies. Dependency pins improve reproducibility; they are not a permanent guarantee against vulnerabilities.
+- The default Compose service does not see the Docker socket. The optional `auto-update` profile does: that sidecar can rebuild containers on the host. Leave the profile off unless the owner has turned the in-app switch on and the install directory is a clean git clone. The check itself sends no token and no patient data to GitHub.
 
 The database contains appointment information in readable form. Encrypting tokens does **not** encrypt the entire SQLite database or protect against an attacker who controls the running host and its key. Use appropriate host/disk and backup encryption.
 
@@ -33,5 +34,5 @@ Do not open a public issue containing an exploit against a live deployment, cred
 
 ## Supported versions
 
-This is the initial `0.1.0` source release. Security fixes target the latest source revision; no long-term support branch or response-time commitment is currently established.
+Security fixes target the latest source revision, currently `0.2.0`. There is no long-term support branch or response-time commitment.
 

@@ -116,16 +116,27 @@ Projekt nie dostarcza automatycznej migracji zaszyfrowanych rekordów na nowy kl
 
 ## 6. Aktualizacja
 
-Wstrzymaj wyszukiwania, wykonaj backup bazy i konfiguracji, a następnie zastąp kod nową wersją i przebuduj obraz:
+W **Ustawieniach → Informacje** panel porównuje numer z `app/__init__.py` z publicznym wydaniem `mkasjanowicz/luxmed-autobook` (`releases/latest`). Do GitHuba nie idzie token ani żadne dane pacjenta. Repozytorium jest prywatne, więc sprawdzenie bez tokenu zacznie działać dopiero wtedy, gdy wydania będą publicznie czytelne. Przy 404 albo braku sieci panel zostaje przy obecnej wersji i pisze, że sprawdzenie się nie udało.
+
+Gdy wydanie jest nowsze, sekcja pokazuje „Dostępna wersja …”, link do wydania i polecenie:
 
 ```bash
-docker compose up -d --build
-docker compose logs --tail=100 app
+git fetch --tags && git checkout vX.Y.Z && docker compose up -d --build
 ```
 
-Otwarte panele i zainstalowane aplikacje same wykryją nową wersję: service worker dostaje nowy znacznik przy każdym wdrożeniu, a panel pokazuje komunikat „Dostępna nowa wersja AutoBook.” z przyciskiem przeładowania. Nie trzeba czyścić pamięci przeglądarki ani instalować aplikacji ponownie.
+Zastąp `vX.Y.Z` tagiem z panelu. Przed tym wstrzymaj wyszukiwania i zrób kopię bazy oraz `.env`. Katalog musi być klonem gita, nie rozpakowanym zipem. Nie używaj `docker compose down -v` — usuwa ono nazwane wolumeny.
 
-Zapoznaj się z opisem zmian przed przejściem między wersjami. Przyszłe zmiany schematu mogą wymagać migracji; powrót do starszego obrazu nie musi być zgodny z nowszą bazą. Nie używaj `docker compose down -v` jako polecenia aktualizacji — usuwa ono nazwane wolumeny.
+Przełącznik **Aktualizuj automatycznie** sam nic nie przebudowuje. Zwykły kontener aplikacji jest tylko do odczytu, nie ma uprawnień i nie widzi Dockera. Żeby instalacja zrobiła to sama, włącz profil, który domyślnie jest wyłączony:
+
+```bash
+docker compose --profile auto-update up -d --build
+```
+
+Usługa `updater` widzi gniazdo Dockera i katalog projektu. Aplikacja prosi ją o aktualizację tylko wtedy, gdy przełącznik jest włączony, wydanie jest nowsze i nie ma wizyty w stanie oczekującym albo niepewnym. Updater pobiera wyłącznie tag `vX.Y.Z` z tego jednego repozytorium i uruchamia `docker compose up -d --build`. Nie dostaje tokenu GitHuba, więc pobranie tagu uda się dopiero wtedy, gdy repozytorium jest publicznie czytelne. Do tego czasu użyj polecenia na hoście, gdzie działają Twoje własne poświadczenia gita. Brudne lokalne zmiany zatrzymują aktualizację. Bez tego profilu panel tylko informuje.
+
+To jest osobne od komunikatu „Dostępna nowa wersja AutoBook.” w otwartym panelu. Tamten dotyczy plików interfejsu po przebudowie: service worker dostaje nowy znacznik i proponuje przeładowanie. Nie trzeba czyścić pamięci przeglądarki ani instalować aplikacji ponownie.
+
+Zapoznaj się z opisem zmian przed przejściem między wersjami. Przyszłe zmiany schematu mogą wymagać migracji; powrót do starszego obrazu nie musi być zgodny z nowszą bazą.
 
 ## 7. Kalendarz
 

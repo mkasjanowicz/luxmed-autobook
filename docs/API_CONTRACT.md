@@ -69,6 +69,9 @@ Slot output: `{id,watch_id,starts_at,ends_at,service_id,service_name,facility_id
 - `POST /bookings/{id}/resolve` `{outcome:"not_booked"}` → Booking (after user verified portal; releases attention block, watch remains paused)
 - `GET /events?limit=100` → `[Event]`
 - `GET /healthz` → `{status:"ok",version:...}` (public, no personal data)
+- `GET /update` → installed version compared with the cached public GitHub release: `{current,latest,available,url,auto,can_apply,pending_booking,checked_at,error,command}`. `latest` and `url` are present only when a newer `vX.Y.Z` release is known. `command` is the manual git and Compose line for that tag. No credentials are sent to GitHub.
+- `POST /update/check` → same, forcing a refresh of the public release. A failed refresh keeps the last successful cache.
+- `PUT /update` `{auto:boolean}` → same, after saving the preference in the existing `runtime` table. A request file is written only when automatic update is on, a newer plain release is known, and no booking is `pending` or `uncertain`.
 
 Booking: `{id,watch_id,watch_name,status,provider_booking_id,starts_at,ends_at,service_name,facility_name,doctor_name,mode,price,currency,created_at,message}`. Status: `confirmed|uncertain|failed|not_booked`. Only provider-confirmed responses become confirmed. Uncertain blocks new bookings account-wide until verified/resolved. UI action resolve must require explicit user confirmation.
 

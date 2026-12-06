@@ -6,7 +6,7 @@
 
 Prywatny panel na własnym serwerze, który pilnuje terminów LUX MED i może zarezerwować **jedną** wizytę pasującą do Twoich dni, godzin, placówek i lekarzy. Otwierasz go rano i od razu widzisz najbliższą wizytę, które wyszukiwania właśnie sprawdzają terminy i czy coś wymaga Twojej decyzji.
 
-**Wersja 0.1.0 · Python 3.12+ · FastAPI · SQLite · Docker Compose · MIT**
+**Wersja 0.2.0 · Python 3.12+ · FastAPI · SQLite · Docker Compose · MIT**
 
 [English](docs/README.en.md) · [Wdrożenie](docs/DEPLOYMENT.md) · [Architektura](docs/ARCHITECTURE.md) · [Integracja LUX MED](docs/LUXMED_API.md) · [Bezpieczeństwo](SECURITY.md) · [Wygląd panelu](DESIGN.md)
 
@@ -128,7 +128,27 @@ docker compose ps
 docker compose exec app python scripts/backup.py
 ```
 
-Kopia SQLite powstaje w `/data/backups`. Zgraj ją poza serwer i trzymaj osobno prywatną kopię `.env` z kluczem szyfrowania. Bez tego klucza kopia bazy nie odszyfruje sesji pacjenta. Odtwarzanie i aktualizację opisuje [instrukcja wdrożenia](docs/DEPLOYMENT.md). Po wdrożeniu nowej wersji otwarty panel sam proponuje przeładowanie.
+Kopia SQLite powstaje w `/data/backups`. Zgraj ją poza serwer i trzymaj osobno prywatną kopię `.env` z kluczem szyfrowania. Bez tego klucza kopia bazy nie odszyfruje sesji pacjenta. Odtwarzanie opisuje [instrukcja wdrożenia](docs/DEPLOYMENT.md).
+
+## Aktualizacje
+
+W **Ustawieniach → Informacje** panel porównuje swój numer wersji z najnowszym wydaniem tego repozytorium na GitHubie. Do GitHuba nie idzie token ani żadne dane pacjenta. Gdy wydanie jest nowsze, widać numer, link i polecenie:
+
+```bash
+git fetch --tags && git checkout vX.Y.Z && docker compose up -d --build
+```
+
+Zastąp `vX.Y.Z` tagiem z panelu. Katalog musi być klonem gita.
+
+Samodzielna przebudowa jest wyłączona, dopóki jej nie włączysz. Zwykły kontener nie widzi Dockera. Profil, który może przebudować instalację:
+
+```bash
+docker compose --profile auto-update up -d --build
+```
+
+Potem włącz w panelu **Aktualizuj automatycznie**. Kontener przejdzie na tag `vX.Y.Z` tylko z tego repozytorium, tylko gdy nie trwa rezerwacja i tylko gdy w katalogu nie ma lokalnych zmian. Ten profil ma gniazdo Dockera na hoście. Bez niego panel jedynie informuje.
+
+Sprawdzenie działa, gdy wydania są publicznie czytelne. Po przebudowie otwarty panel sam proponuje przeładowanie.
 
 ## Rozwój i testy
 

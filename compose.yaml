@@ -26,6 +26,24 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Opt-in. This service can rebuild the stack, so it is not part of a normal start.
+  updater:
+    profiles: ["auto-update"]
+    build:
+      context: .
+      dockerfile: Dockerfile.updater
+    image: luxmed-autobook-updater:local
+    restart: unless-stopped
+    init: true
+    environment:
+      APP_DATA_DIR: /data
+      UPDATE_SRC: /src
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/src
+      - autobook-data:/data
+    working_dir: /src
+
 volumes:
   autobook-data:
 

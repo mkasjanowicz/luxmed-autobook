@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased — panel redesign
+## 0.2.0 — 2026-12-06
 
-The browser panel was rebuilt; the backend, booking engine, API and database schema are unchanged apart from serving the service worker and static cache headers.
+The browser panel was rebuilt. Installations can now see a newer GitHub release and, when the owner opts in, rebuild from that `vX.Y.Z` tag. The booking engine and database schema are unchanged.
 
 - New visual system ("The Quiet Agenda", documented in `DESIGN.md`): deep navy ink, one blue for action, teal reserved for confirmed outcomes; local Onest typeface (OFL); light, dark and system themes; WCAG 2.2 AA contrast and focus.
 - Rewritten as native ES modules without a build step or framework (`app/static/js/`), Polish copy in `js/locales/pl.js` ready for a second language.
@@ -12,6 +12,7 @@ The browser panel was rebuilt; the backend, booking engine, API and database sch
 - Installable PWA: manifest, maskable icons, shortcuts, iOS install guide, optional app-icon badge, offline screen with automatic recovery, update prompt after each deployment. The service worker caches only the static shell and never touches `/api/` or `/calendar/`.
 - Frontend unit tests (`node --test tests/js/`), PWA/cache tests, Chromium and WebKit end-to-end flows and a 9-viewport screenshot matrix (`scripts/ui_matrix.py`).
 - Removed `app.js`, `styles.css`, `combobox.js`, `facility-map.js` and `logo.png` in favour of the module tree and `icons/`.
+- Settings → About compares the installed version with the public GitHub release and can ask an optional, off-by-default Compose profile to rebuild from a `vX.Y.Z` tag when no booking is pending or uncertain. The default container still has no Docker socket.
 
 ## 0.1.0 — 2026-12-05
 
