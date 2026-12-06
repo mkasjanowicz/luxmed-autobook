@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Luxmed AutoBook",
+  "short_name": "AutoBook",
+  "description": "Prywatny panel wyszukiwania i rezerwacji wizyt LUX MED.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fa",
+  "theme_color": "#f5f7fa",
+  "lang": "pl",
+  "dir": "ltr",
+  "categories": ["medical", "productivity"],
+  "icons": [
+    {"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/static/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/static/icons/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Nowe wyszukiwanie", "url": "/#searches/new", "icons": [{"src": "/static/icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Wizyty", "url": "/#bookings", "icons": [{"src": "/static/icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

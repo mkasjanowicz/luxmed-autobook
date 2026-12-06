@@ -1,0 +1,189 @@
+/* Luxmed AutoBook design tokens. Semantic names only; components never use raw colors.
+   Theme is resolved by /static/js/boot.js into data-theme="light" | "dark". */
+
+@font-face {
+  font-family: "Onest";
+  src: url("/static/fonts/onest-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Onest";
+  src: url("/static/fonts/onest-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Ground and surfaces: cool porcelain, one step per layer. */
+  --bg: oklch(0.975 0.006 258);
+  --bg-nav: oklch(0.955 0.009 258);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.962 0.008 258);
+  --surface-3: oklch(0.935 0.011 258);
+  --scrim: oklch(0.2 0.04 262 / 0.36);
+
+  --line: oklch(0.915 0.01 258);
+  --line-strong: oklch(0.855 0.014 258);
+
+  /* Ink: deep navy, never pure black. */
+  --ink: oklch(0.235 0.04 264);
+  --ink-2: oklch(0.445 0.03 262);
+  --ink-3: oklch(0.525 0.026 260);
+  --ink-disabled: oklch(0.7 0.015 258);
+
+  /* Action blue, derived from the logo. */
+  --accent: oklch(0.52 0.175 262);
+  --accent-hover: oklch(0.465 0.17 263);
+  --accent-press: oklch(0.42 0.16 264);
+  --accent-ink: oklch(0.48 0.17 262);
+  --accent-soft: oklch(0.948 0.03 258);
+  --accent-line: oklch(0.83 0.075 260);
+  --on-accent: oklch(1 0 0);
+
+  /* Teal is reserved for confirmed outcomes. */
+  --success: oklch(0.5 0.095 180);
+  --success-soft: oklch(0.955 0.028 176);
+  --success-dot: oklch(0.66 0.125 176);
+
+  --warning: oklch(0.52 0.12 60);
+  --warning-soft: oklch(0.966 0.038 84);
+  --warning-dot: oklch(0.76 0.15 72);
+
+  --danger: oklch(0.52 0.19 26);
+  --danger-soft: oklch(0.963 0.02 24);
+  --danger-dot: oklch(0.62 0.2 26);
+
+  --neutral-dot: oklch(0.7 0.02 258);
+
+  --focus: oklch(0.58 0.18 262);
+  --selection: oklch(0.88 0.06 258);
+  --demo: oklch(0.52 0.12 60);
+  --demo-soft: oklch(0.966 0.038 84);
+
+  /* Elevation: offset + soft blur, tinted navy. */
+  --shadow-1: 0 1px 2px oklch(0.25 0.04 262 / 0.06);
+  --shadow-2: 0 1px 2px oklch(0.25 0.04 262 / 0.05), 0 6px 20px -4px oklch(0.25 0.04 262 / 0.14);
+  --shadow-3: 0 2px 6px oklch(0.25 0.04 262 / 0.08), 0 24px 48px -12px oklch(0.25 0.04 262 / 0.28);
+
+  /* Type */
+  --font: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
+  --leading-tight: 1.2;
+  --leading: 1.5;
+  --weight-regular: 420;
+  --weight-medium: 540;
+  --weight-semibold: 620;
+  --weight-bold: 700;
+
+  /* Space: 4px base */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-10: 2.5rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+
+  /* Shape: one radius family */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-full: 999px;
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --content-max: 1080px;
+  --reading-max: 680px;
+  --control-h: 40px;
+  --control-h-sm: 32px;
+  --tap: 44px;
+  --tabbar-h: 56px;
+  --topbar-h: 52px;
+
+  /* Motion: short, exponential ease-out; state only. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: oklch(0.168 0.024 264);
+  --bg-nav: oklch(0.148 0.022 264);
+  --surface: oklch(0.205 0.026 264);
+  --surface-2: oklch(0.238 0.028 264);
+  --surface-3: oklch(0.275 0.03 264);
+  --scrim: oklch(0.08 0.02 264 / 0.6);
+
+  --line: oklch(0.285 0.026 264);
+  --line-strong: oklch(0.36 0.03 264);
+
+  --ink: oklch(0.955 0.008 258);
+  --ink-2: oklch(0.79 0.02 260);
+  --ink-3: oklch(0.69 0.022 260);
+  --ink-disabled: oklch(0.48 0.02 262);
+
+  --accent: oklch(0.55 0.175 263);
+  --accent-hover: oklch(0.505 0.17 263);
+  --accent-press: oklch(0.465 0.16 264);
+  --accent-ink: oklch(0.78 0.11 258);
+  --accent-soft: oklch(0.27 0.055 264);
+  --accent-line: oklch(0.42 0.1 263);
+  --on-accent: oklch(1 0 0);
+
+  --success: oklch(0.8 0.1 176);
+  --success-soft: oklch(0.255 0.04 190);
+  --success-dot: oklch(0.74 0.12 176);
+
+  --warning: oklch(0.84 0.12 82);
+  --warning-soft: oklch(0.265 0.04 70);
+  --warning-dot: oklch(0.79 0.14 74);
+
+  --danger: oklch(0.78 0.13 24);
+  --danger-soft: oklch(0.27 0.055 22);
+  --danger-dot: oklch(0.68 0.18 25);
+
+  --neutral-dot: oklch(0.56 0.02 260);
+
+  --focus: oklch(0.72 0.14 260);
+  --selection: oklch(0.38 0.09 262);
+  --demo: oklch(0.84 0.12 82);
+  --demo-soft: oklch(0.265 0.04 70);
+
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-2: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -6px oklch(0 0 0 / 0.5);
+  --shadow-3: 0 2px 8px oklch(0 0 0 / 0.35), 0 28px 56px -12px oklch(0 0 0 / 0.65);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  :root {
+    --control-h: 44px;
+    --control-h-sm: 44px;
+  }
+}

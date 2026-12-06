@@ -1,0 +1,2 @@
+# Optional browser regression tests. Install the application requirements too.
+playwright==1.62.0

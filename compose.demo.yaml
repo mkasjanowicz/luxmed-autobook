@@ -1,0 +1,38 @@
+# Standalone demo: docker compose -f compose.demo.yaml up -d --build
+# The deterministic demo provider never communicates with LUX MED.
+name: luxmed-autobook-demo
+
+services:
+  app:
+    build: .
+    image: luxmed-autobook:local
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      APP_DATA_DIR: /data
+      APP_URL: http://localhost:8001
+      APP_COOKIE_SECURE: "false"
+      APP_DEMO: "true"
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - autobook-demo-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  autobook-demo-data:
+
